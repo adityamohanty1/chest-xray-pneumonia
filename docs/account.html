@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your account · Chest X-ray pneumonia model</title>
+<link rel="stylesheet" href="look.css">
+<style>
+.stage{position:relative;height:340px;overflow:hidden;padding:26px clamp(20px,5vw,72px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage a,.stage h1{position:relative}.stage h1{font-size:clamp(36px,5vw,60px);margin-top:62px}
+.sheet{padding:20px clamp(20px,5vw,72px) 64px;min-height:calc(100vh - 340px)}
+.in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;align-items:start}
+.card{padding:30px}
+.keep{color:var(--soft);font-size:16px;padding-top:12px}.keep h3{color:var(--ink);font-size:18px;margin-bottom:8px}.keep p{margin-bottom:12px}
+@media(max-width:900px){.in{grid-template-columns:minmax(0,1fr)}.card{padding:22px}}
+</style>
+</head>
+<body>
+<header class="stage dark"><canvas id="bg" aria-hidden="true"></canvas><a href="index.html">Back to the project</a><h1>Your account</h1></header>
+<div class="sheet"><svg class="edge" aria-hidden="true"></svg><div class="in">
+  <main class="card" id="account"></main>
+  <div class="keep">
+    <h3>What is stored</h3>
+    <p>Your email, and for each scan you save: the score, the cutoff, the result, the model name, your note and the time. X-ray images and file names are not stored. Please don't put anyone's name in a note.</p>
+    <p>It is kept in Google Firebase. Firebase handles your password, and the project owner can't see it. The owner can see your email and saved scores. You can delete everything here at any time.</p>
+    <p>Research and education only. Not a medical record and not a diagnosis.</p>
+  </div>
+</div></div>
+<script src="config.js"></script>
+<script src="firebase/firebase-app-compat.js"></script><script src="firebase/firebase-auth-compat.js"></script><script src="firebase/firebase-firestore-compat.js"></script>
+<script src="account.js"></script><script src="scene.js"></script>
+<script>
+Account.mount(document.getElementById("account"), { empty: "Nothing saved yet. Open the scanner app on your computer, sign in there, scan an X-ray and press Save." });
+const bg = scene(document.getElementById("bg"));
+bg.at((w, h) => ({ x: w > 700 ? w * 0.74 : w * 0.72, y: h * 0.62, size: h * 0.62 }));
+</script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+/* Shared look: a dark reading room above, a lit film viewer below. */
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{--room:#070c10;--sheet:#eef4f7;--card:#fff;--ink:#10212a;--soft:#4d626d;--line:#d3dfe5;--ice:#a9dcf2;--deep:#17607f;--hot:#ff7a2e;--rust:#b2430a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-behavior:smooth;background:var(--room)}
+body{margin:0;background:var(--room);color:var(--ink);font:17px/1.55 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;font-stretch:116%;font-weight:640;line-height:1.1;letter-spacing:-.012em;text-wrap:balance}
+p{margin:0}button,select,input{font:inherit;color:inherit}
+a{color:var(--deep)}
+.btn{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:10px 20px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;text-decoration:none;cursor:pointer;transition:transform .15s,border-color .15s}
+.btn:hover{border-color:var(--deep)}.btn:active{transform:scale(.97)}.btn:disabled{opacity:.5;cursor:default}
+.btn.go{background:var(--hot);border-color:var(--hot);color:#1d0b00}.btn.go:hover{background:#ff9150}
+.dark .btn:not(.go){background:#101b22cc;border-color:#3d5563;color:#eaf3f7}.dark .btn:not(.go):hover{border-color:var(--ice)}
+:focus-visible{outline:3px solid var(--deep);outline-offset:3px}.dark :focus-visible{outline-color:var(--ice)}
+.dark{color:#eaf3f7}.dark a:not(.btn){color:var(--ice)}
+.sheet{position:relative;background:var(--sheet)}
+svg.edge{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;height:clamp(34px,5vw,64px);fill:var(--sheet);display:block;pointer-events:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+.chips{display:flex;flex-wrap:wrap;gap:clamp(5px,1.4vw,8px)}
+.chips button{min-height:44px;padding:8px clamp(10px,2.6vw,16px);border-radius:14px;border:1px solid #3d5563;background:#101b22cc;color:#eaf3f7;font-variant-numeric:tabular-nums;cursor:pointer}
+.chips button:hover{border-color:var(--ice)}.chips button[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#06222e;font-weight:640}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}

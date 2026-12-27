@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chest X-ray pneumonia model</title>
+<meta name="description" content="An open pneumonia X-ray scanner you run on your own computer, and an experiment on why models miss sick patients.">
+<script>
+// Filled in automatically on GitHub Pages. Only set this if you use your own domain.
+const REPO_URL = "";
+</script>
+<link rel="stylesheet" href="look.css">
+<style>
+#bg{position:fixed;inset:0;width:100%;height:100%}
+.top{position:absolute;inset:0 0 auto;z-index:2;display:flex;gap:26px;align-items:center;padding:22px clamp(20px,5vw,72px)}
+.top b{font-stretch:116%;margin-right:auto}.top a:not(.btn){text-decoration:none}.top a:hover{text-decoration:underline}
+.step{position:relative;min-height:100svh;display:grid;align-items:center;padding:96px clamp(20px,5vw,72px)}
+.step>div{max-width:min(560px,44vw)}
+.step h1{font-size:clamp(38px,5.2vw,74px);line-height:1.03}.step h2{font-size:clamp(30px,3.7vw,50px)}
+.step p{font-size:19px;color:#c4d5dd;margin:22px 0 30px;max-width:46ch}
+.step[data-scene=zoom]::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#070c10f0 22%,#070c1000 62%)}.step>div{position:relative}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.count{font-size:clamp(54px,7vw,96px);font-stretch:116%;font-weight:640;line-height:1;font-variant-numeric:tabular-nums;color:#ff9a5c;margin-top:36px}
+.step p.unit{margin:6px 0 0;font-size:17px;min-height:3.2em}
+.sheet{padding:56px clamp(20px,5vw,72px) 48px}.in{max-width:1180px;margin:0 auto}
+.in h2{font-size:clamp(28px,3.2vw,42px)}.in>p{color:var(--soft);max-width:60ch;margin:14px 0 28px}
+figure{margin:0 0 88px}figure img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 0 0 1px var(--line),0 24px 60px -20px #17607f55}
+figcaption{font-size:15px;color:var(--soft);margin-top:12px}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:24px;align-items:stretch}.two .card{padding:32px}
+.two h2{font-size:28px;margin-bottom:12px}.two p{color:var(--soft);margin-bottom:22px}
+ol{list-style:none;margin:0 0 24px;padding:0;counter-reset:n}
+li{counter-increment:n;display:grid;grid-template-columns:36px 1fr;padding-bottom:20px;position:relative}
+li::before{content:counter(n);width:26px;height:26px;border-radius:9px;background:var(--deep);color:#fff;font-size:14px;font-weight:640;display:grid;place-items:center;z-index:1}
+li:not(:last-child)::after{content:"";position:absolute;left:12px;top:26px;bottom:0;width:2px;background:var(--line)}
+code{background:var(--sheet);border-radius:6px;padding:2px 6px;font-size:.88em;overflow-wrap:anywhere}
+.save{background:var(--room);border-color:var(--room);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}
+.save p{color:#b9ccd5}
+footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;color:var(--soft);font-size:15px}footer p{max-width:80ch}
+@media(max-width:860px){
+  .step{align-items:end;padding-bottom:36px}.step>div{max-width:none}
+  .step::before{content:"";position:absolute;inset:auto 0 0!important;height:68%;background:linear-gradient(#070c1000,#070c10e0 36%)!important}
+  .step p{font-size:17px;margin:14px 0 22px}.count{margin-top:22px}.two{grid-template-columns:1fr}.two .card{padding:24px}figure{margin-bottom:56px}.top a[href="#start"]{display:none}.top{font-size:15px}.top b{white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<header class="top dark"><b>Chest X-ray pneumonia model</b><a href="#start">Get the app</a><a href="account.html">Account</a></header>
+<main>
+<section class="step dark" data-scene="chest"><div>
+  <h1>Can an AI spot pneumonia if it rarely sees it?</h1>
+  <p>An X-ray scanner you run on your own computer, and an experiment on why models miss sick patients.</p>
+  <div class="row"><a class="btn go" href="account.html#new">Create an account</a><a class="btn repo" href="#start">Get the code</a></div>
+</div></section>
+
+<section class="step dark" data-scene="mix"><div>
+  <h2>Most X-rays look normal. That may be the problem.</h2>
+  <p>A model can look accurate by calling almost everyone healthy. This project trains the same model on five mixes and counts the pneumonia cases each one misses.</p>
+  <div class="chips" id="pick" role="group" aria-label="Normal X-rays per pneumonia X-ray"></div>
+  <div class="count" id="count"></div><p class="unit" id="say" aria-live="polite"></p>
+</div></section>
+
+<section class="step dark" data-scene="zoom"><div>
+  <h2>See what it reacted to</h2>
+  <p>Drop in an X-ray and get a score, a flag and a heatmap of the areas that pushed the score up. The images never leave your computer.</p>
+</div></section>
+
+<div class="sheet"><svg class="edge" aria-hidden="true"></svg><div class="in">
+  <figure><img src="app.png" width="1280" height="1000" alt="The app: an image with an orange heatmap over one lung, next to its score and a list of scanned files">
+  <figcaption>This is a computer-drawn sample, not a real patient.</figcaption></figure>
+  <div class="two">
+    <section class="card" id="start"><h2>Run it yourself</h2><p>For Windows, Mac and Linux. You need Python 3.10 or newer.</p>
+      <ol>
+        <li><span>On GitHub, choose <b>Code</b>, then <b>Download ZIP</b>, and unzip it.</span></li>
+        <li><span>Run <code>setup_windows.bat</code>, or <code>sh setup_mac_linux.sh</code> on Mac and Linux.</span></li>
+        <li><span>Open <code>start_app.bat</code>, or run <code>venv/bin/python app.py</code>.</span></li>
+      </ol><a class="btn repo" href="#start">View on GitHub</a></section>
+    <section class="card save dark"><h2>Keep track of your scans</h2><p>Make a free account to save your scores and see them on any computer. X-ray images are never saved.</p>
+      <a class="btn go" href="account.html#new">Create an account</a></section>
+  </div>
+  <footer><p>Research and education only. This is not a medical device and must not be used to diagnose anyone. Built for public, de-identified X-rays from the RSNA Pneumonia Detection Challenge and the NIH Clinical Center.</p></footer>
+</div></div>
+</main>
+<script src="scene.js"></script>
+<script>
+const $ = id => document.getElementById(id), bg = scene($("bg"));
+let ratio = 20, now = "chest";
+bg.at((w, h) => {
+  const big = w > 860;
+  if (now === "mix") return big ? { x: w * 0.725, y: h * 0.5, size: Math.min(h * 0.44, w * 0.195) } : { x: w / 2, y: h * 0.215, size: Math.min(w * 0.38, h * 0.15) };
+  if (now === "zoom") { const s = big ? h * 1.05 : h * 0.62; return { x: w * (big ? 0.72 : 0.5) - 0.36 * s, y: h * (big ? 0.5 : 0.32) - 0.2 * s, size: s }; }
+  return big ? { x: Math.max(w * 0.73, w / 2 + 230), y: h * 0.51, size: Math.min(h * 0.41, w * 0.27) } : { x: w / 2, y: h * 0.3, size: Math.min(h * 0.22, w * 0.42) };
+});
+function go(name) { now = name; bg.to(name === "mix" ? "mix" : "chest", { ratio, zoom: name === "zoom" }); }
+const watch = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.dataset.scene !== now && go(e.target.dataset.scene)), { rootMargin: "-50% 0px -50% 0px" });
+document.querySelectorAll("[data-scene]").forEach(s => watch.observe(s));
+
+function mix(r) {
+  ratio = r; const sick = Math.round(4000 / (1 + r));
+  $("count").textContent = sick.toLocaleString("en");
+  $("say").textContent = `pneumonia X-rays out of 4,000 in training. Each group of dots stands for 8 images.`;
+  [...$("pick").children].forEach(b => b.setAttribute("aria-pressed", b.value == r));
+  if (now === "mix") go("mix");
+}
+for (const r of [1, 5, 10, 20, 50]) {
+  const b = document.createElement("button");
+  b.value = r; b.textContent = r + " : 1"; b.setAttribute("aria-label", `${r} normal to 1 pneumonia`); b.onclick = () => mix(r); $("pick").append(b);
+}
+mix(20);
+
+// GitHub link: user.github.io/repo -> github.com/user/repo
+const user = location.hostname.match(/^(.+)\.github\.io$/), name = location.pathname.split("/")[1];
+const repo = REPO_URL || (user && name ? `https://github.com/${user[1]}/${name}` : "");
+if (repo) document.querySelectorAll(".repo").forEach(a => a.href = repo);
+</script>
+</body>
+</html>
