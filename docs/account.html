@@ -17,7 +17,7 @@
 </style>
 </head>
 <body>
-<header class="stage dark"><canvas id="bg" aria-hidden="true"></canvas><a href="index.html">Back to the project</a><h1>Your account</h1></header>
+<header class="stage dark"><canvas id="bg" aria-hidden="true"></canvas><a href="index.html">Back to the project</a> &nbsp; <a href="scan.html">Scan an X-ray</a><h1>Your account</h1></header>
 <div class="sheet"><svg class="edge" aria-hidden="true"></svg><div class="in">
   <main class="card" id="account"></main>
   <div class="keep">
@@ -31,7 +31,7 @@
 <script src="firebase/firebase-app-compat.js"></script><script src="firebase/firebase-auth-compat.js"></script><script src="firebase/firebase-firestore-compat.js"></script>
 <script src="account.js"></script><script src="scene.js"></script>
 <script>
-Account.mount(document.getElementById("account"), { empty: "Nothing saved yet. Open the scanner app on your computer, sign in there, scan an X-ray and press Save." });
+Account.mount(document.getElementById("account"), { empty: "Nothing saved yet. Scan an X-ray on this site or in the desktop app, then press Save." });
 const bg = scene(document.getElementById("bg"));
 bg.at((w, h) => ({ x: w > 700 ? w * 0.74 : w * 0.72, y: h * 0.62, size: h * 0.62 }));
 </script>

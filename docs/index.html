@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chest X-ray pneumonia model</title>
-<meta name="description" content="An open pneumonia X-ray scanner you run on your own computer, and an experiment on why models miss sick patients.">
+<meta name="description" content="A pneumonia X-ray scanner that runs in your browser, and an experiment on why models miss sick patients.">
 <script>
 // Filled in automatically on GitHub Pages. Only set this if you use your own domain.
 const REPO_URL = "";
@@ -45,12 +45,12 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;color:v
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<header class="top dark"><b>Chest X-ray pneumonia model</b><a href="#start">Get the app</a><a href="account.html">Account</a></header>
+<header class="top dark"><b>Chest X-ray pneumonia model</b><a href="scan.html">Scan</a><a href="#start">Get the app</a><a href="account.html">Account</a></header>
 <main>
 <section class="step dark" data-scene="chest"><div>
   <h1>Can an AI spot pneumonia if it rarely sees it?</h1>
-  <p>An X-ray scanner you run on your own computer, and an experiment on why models miss sick patients.</p>
-  <div class="row"><a class="btn go" href="account.html#new">Create an account</a><a class="btn repo" href="#start">Get the code</a></div>
+  <p>Try a pneumonia scanner that runs in your browser, and see an experiment on why models miss sick patients.</p>
+  <div class="row"><a class="btn go" href="scan.html">Scan an X-ray</a><a class="btn" href="account.html#new">Create an account</a></div>
 </div></section>
 
 <section class="step dark" data-scene="mix"><div>
@@ -62,14 +62,15 @@ footer{border-top:1px solid var(--line);margin-top:72px;padding-top:24px;color:v
 
 <section class="step dark" data-scene="zoom"><div>
   <h2>See what it reacted to</h2>
-  <p>Drop in an X-ray and get a score, a flag and a heatmap of the areas that pushed the score up. The images never leave your computer.</p>
+  <p>Drop in an X-ray and get a score, a flag and a heatmap of the areas that pushed the score up. The image never leaves your device.</p>
+  <a class="btn go" href="scan.html">Try the scanner</a>
 </div></section>
 
 <div class="sheet"><svg class="edge" aria-hidden="true"></svg><div class="in">
   <figure><img src="app.png" width="1280" height="1000" alt="The app: an image with an orange heatmap over one lung, next to its score and a list of scanned files">
   <figcaption>This is a computer-drawn sample, not a real patient.</figcaption></figure>
   <div class="two">
-    <section class="card" id="start"><h2>Run it yourself</h2><p>For Windows, Mac and Linux. You need Python 3.10 or newer.</p>
+    <section class="card" id="start"><h2>Get the desktop app</h2><p>It scans whole folders and .dcm files, and trains the models. For Windows, Mac and Linux. You need Python 3.10 or newer.</p>
       <ol>
         <li><span>On GitHub, choose <b>Code</b>, then <b>Download ZIP</b>, and unzip it.</span></li>
         <li><span>Run <code>setup_windows.bat</code>, or <code>sh setup_mac_linux.sh</code> on Mac and Linux.</span></li>
