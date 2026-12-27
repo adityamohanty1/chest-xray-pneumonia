@@ -8,6 +8,19 @@ A neural network that scores chest X-rays for signs of pneumonia, an app to try 
 
 > **Research and education only.** This is not a medical device. Do not use it to diagnose anyone.
 
+**Website:** https://adityamohanty1.github.io/chest-xray-pneumonia/ ([try the online scanner](https://adityamohanty1.github.io/chest-xray-pneumonia/scan.html))
+
+## Online scanner
+
+`docs/scan.html` checks an X-ray in the visitor's browser. The image is never uploaded. It uses a published model, `densenet121-res224-rsna` from [TorchXRayVision](https://github.com/mlmed/torchxrayvision). **This project did not train that model.** The project's own models come from the experiment below.
+
+A small check on 164 X-rays from the [covid-chestxray-dataset](https://github.com/ieee8023/covid-chestxray-dataset) (147 with pneumonia, mostly COVID-19, and 17 with no finding), scored with the page's own code:
+
+| | Flagged | Not flagged |
+|---|---|---|
+| Pneumonia | 110 | 37 |
+| No finding | 5 | 12 |
+
 ## What it does
 
 - **Scan:** drop in `.png`, `.jpg` or `.dcm` X-rays. Each gets a score, a flag, and a heatmap of the areas that pushed the score up.
@@ -96,6 +109,9 @@ The config values are meant to be public, so they are fine on GitHub, even if Gi
 - Shih et al. (2019), the RSNA pneumonia labels, *Radiology: Artificial Intelligence*
 - Wang et al. (2017), NIH ChestX-ray, the source of the images. Thanks to the NIH Clinical Center.
 - Huang et al. (2017), DenseNet
+- Cohen et al., TorchXRayVision: the online scanner's model (CC BY 4.0), changed as described in `docs/model/CREDITS.md`
+- Winther et al. (2020), Hannover Medical School: the sample X-rays (CC BY 3.0)
+- Cohen et al. (2020), covid-chestxray-dataset: images for the check above (not included here)
 - Firebase JavaScript SDK 13.5.1 by Google (Apache License 2.0), in `docs/firebase`
 - Archivo font by Omnibus-Type (SIL Open Font License), in `docs/fonts`
 - Code written with Claude, an AI assistant by Anthropic
