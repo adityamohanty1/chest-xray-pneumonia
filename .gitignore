@@ -1,0 +1,14 @@
+# Never upload X-rays or anything made from them
+rsna/
+my_xrays/
+work*/
+*.dcm
+*.npy
+
+venv/
+demo/
+__pycache__/
+scan_results.csv
+.DS_Store
+*-service-account*.json
+*firebase-adminsdk*.json
