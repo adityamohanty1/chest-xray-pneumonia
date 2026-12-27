@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chest X-ray pneumonia model</title>
+<link rel="stylesheet" href="/look.css">
+<style>
+:root{--left:248px;--pad:clamp(18px,3vw,40px)}
+.stage{position:relative;min-height:max(350px,var(--h,46vh));overflow:hidden;padding:72px var(--pad) 78px var(--left);display:flex;flex-direction:column;justify-content:center}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.stage.over::after{content:"";position:absolute;inset:10px;border:3px dashed var(--ice);border-radius:20px;pointer-events:none}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#070c10d9 34%,#070c1000 64%)}
+.stage>div{position:relative;z-index:2;max-width:min(600px,60%)}
+.name{position:absolute!important;top:24px;left:30px;font-weight:640;font-stretch:116%}
+.stage h1{font-size:clamp(32px,4.4vw,60px)}.stage p{color:#c4d5dd;margin:14px 0 22px;max-width:46ch}
+#result h1{font-size:clamp(28px,3vw,40px)}.row{display:flex;flex-wrap:wrap;gap:10px}
+.num{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:16px}.num b{font-size:clamp(48px,6vw,84px);font-stretch:116%;font-weight:640;line-height:1;font-variant-numeric:tabular-nums}
+.hotnum b{color:#ff9a5c}.num span{color:#c4d5dd}
+.meter{position:relative;height:10px;background:#31444f;border-radius:5px;margin-top:20px;max-width:420px}
+.meter i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--ice)}.meter.hot i{background:var(--hot)}
+.meter b{position:absolute;top:-6px;bottom:-6px;width:3px;border-radius:2px;background:#fff}
+.rail{position:fixed;z-index:5;left:18px;top:74px;width:204px;background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px;display:grid;gap:4px}
+.rail button{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border:0;border-radius:14px;background:none;color:var(--soft);font-weight:600;cursor:pointer;text-align:left}
+.rail button:hover{color:var(--ink)}.rail button[aria-selected=true]{background:#d9ebf4;color:#0d455d}
+.rail svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sheet{z-index:3;min-height:54vh;padding:22px var(--pad) 40px var(--left)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar label{color:var(--soft)}.bar select{min-height:46px;max-width:100%;padding:8px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.note{background:#fff0e4;border:1px solid #f4cba9;border-radius:14px;padding:12px 16px;margin:0 0 18px;color:#5a2a0b}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}.cols .card{padding:20px;margin-bottom:16px}
+.film{position:relative;background:#030608;border-radius:20px;aspect-ratio:1;max-height:74vh;width:100%;overflow:hidden}
+.film img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.view{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:14px}.view label{display:flex;gap:8px;align-items:center;min-height:32px}
+.view input{accent-color:var(--deep)}.view input[type=checkbox]{width:20px;height:20px}.view input[type=range]{width:150px}
+h3{font-size:19px;margin-bottom:12px}.small{font-size:15px;color:var(--soft)}
+#saver{display:flex;gap:8px;margin-top:16px}#saver input{flex:1;background:var(--sheet);border:1px solid #a9bcc6;border-radius:12px;padding:8px 14px}
+#saved:not(:empty){margin-top:10px}
+.list{list-style:none;margin:0 -8px;padding:0;max-height:340px;overflow:auto}
+.list button{background:none;width:100%;min-height:44px;display:flex;gap:12px;align-items:center;justify-content:space-between;text-align:left;border:0;border-radius:12px;padding:8px;cursor:pointer}
+.list button:hover,.list button[aria-current=true]{background:var(--sheet)}
+.list .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list .s{font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap}.list .s.hot{color:var(--rust);font-weight:640}
+.stack>.card{margin-bottom:18px;max-width:960px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}.read h2{font-size:22px;margin-bottom:10px}.read p{color:var(--soft)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#rows td,.nums th{text-align:right;padding:9px 12px;border-bottom:1px solid var(--line)}#rows td:first-child,.nums th:first-child{text-align:left;padding-left:0}.nums th{font-weight:600;font-size:14px;color:var(--soft)}
+code{background:var(--sheet);padding:3px 8px;border-radius:8px;font-size:15px;overflow-wrap:anywhere}
+svg text{font:14px Archivo,"Segoe UI",system-ui,sans-serif;fill:var(--soft)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:15px;margin:0 0 8px}.key i{display:inline-block;width:12px;height:12px;margin-right:7px}
+footer{color:var(--soft);font-size:14px;margin-top:28px}
+@media(max-width:900px){
+  :root{--left:var(--pad)}.name{left:var(--pad);top:18px}
+  .stage{justify-content:flex-end;padding-bottom:66px;padding-top:var(--sky,240px);min-height:0}.stage::before{background:linear-gradient(#070c1000 150px,#070c10d9 250px)}#chart{min-width:600px}.stage>div{max-width:none}
+  .rail{top:auto;bottom:10px;left:10px;right:10px;width:auto;grid-auto-flow:column;grid-auto-columns:1fr;box-shadow:0 8px 30px #07141c33}
+  .rail button{flex-direction:column;gap:2px;font-size:13px;padding:6px 2px;justify-content:center;text-align:center}
+  .cols{grid-template-columns:minmax(0,1fr)}.sheet{padding-bottom:120px}
+}
+</style>
+</head>
+<body>
+<nav class="rail" role="tablist" aria-label="Pages">
+  <button role="tab" data-tab="scan" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Scan</button>
+  <button role="tab" data-tab="results" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16M8 15l4-4 3 2 5-7"/></svg>Results</button>
+  <button role="tab" data-tab="about" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg>About</button>
+  <button role="tab" data-tab="accounttab" aria-selected="false" id="acctab" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/></svg>Account</button>
+</nav>
+
+<header class="stage dark" id="film">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="name">Chest X-ray pneumonia model</div>
+  <div data-for="scan" id="empty">
+    <h1>Drop in a chest X-ray</h1>
+    <p id="emptytext">Frontal view, as .png, .jpg or .dcm. It stays on this computer.</p>
+    <div class="row"><button id="choose" class="btn go">Choose files</button><button id="sample" class="btn" hidden>Try fake samples</button></div>
+  </div>
+  <div data-for="scan" id="result" aria-live="polite" hidden>
+    <h1 id="verdict"></h1>
+    <div class="num" id="num"><b id="score"></b><span id="cut"></span></div>
+    <div class="meter" id="meter"><i></i><b></b></div>
+  </div>
+  <div data-for="results" hidden>
+    <h1>Does a lopsided mix miss more?</h1>
+    <div class="num hotnum"><b id="mixn"></b><span id="mixsay"></span></div>
+    <div class="chips" id="pick" role="group" aria-label="Normal X-rays per pneumonia X-ray" style="margin-top:20px"></div>
+  </div>
+  <div data-for="about" hidden><h1>How it works</h1><p>What the score means, what the heatmap shows, and what this can't do.</p></div>
+  <div data-for="accounttab" hidden><h1>Your account</h1><p>Saves scores only. X-ray images never leave this computer.</p></div>
+</header>
+
+<main class="sheet"><svg class="edge" aria-hidden="true"></svg>
+<section id="scan">
+  <p class="note" id="warn" hidden></p>
+  <div class="bar">
+    <label for="model">Model</label><select id="model"></select>
+    <button id="add" class="btn">Add X-rays</button><button id="csv" class="btn" hidden>Download scores</button><button id="clear" class="btn" hidden>Clear</button>
+    <input id="files" type="file" multiple accept=".png,.jpg,.jpeg,.bmp,.tif,.tiff,.dcm" hidden>
+  </div>
+  <div class="cols" id="work" hidden>
+    <div>
+      <div class="film"><img id="xray" alt="" hidden><img id="heat" alt="" hidden></div>
+      <div class="view" id="view" hidden>
+        <label><input type="checkbox" id="heaton" checked> Show heatmap</label>
+        <label>Strength <input type="range" id="strength" min="10" max="100" value="70"></label>
+      </div>
+    </div>
+    <aside>
+      <div class="card"><h3 id="fname" style="overflow-wrap:anywhere"></h3><p class="small" id="explain"></p>
+        <form id="saver" hidden><input id="note" maxlength="60" placeholder="Note (no names)" aria-label="Note, optional. Do not enter names."><button id="save" class="btn go">Save</button></form>
+        <p class="small" id="saved" role="status"></p></div>
+      <div class="card" id="queue" hidden><h3 id="count"></h3><ul class="list" id="list"></ul></div>
+    </aside>
+  </div>
+</section>
+
+<section id="results" class="stack" hidden>
+  <div class="card" id="noresults"><h3>No results yet</h3>
+    <p style="margin-bottom:12px">Train the models first. In the project folder, run:</p>
+    <p style="line-height:2.1"><code>venv\Scripts\python pneumonia_model.py train</code> (Windows)<br><code>venv/bin/python pneumonia_model.py train</code> (Mac, Linux)</p>
+    <p class="small" style="margin-top:12px">Finished models show up here as they are done. Quick-trial and demo runs are left out.</p></div>
+  <div class="card" id="hasresults" hidden><h3 style="margin-bottom:4px">Share of pneumonia cases missed, by training mix</h3>
+    <p class="small" id="progress" style="margin-bottom:14px"></p>
+    <div class="key"><span><i style="background:#17607f;border-radius:50%"></i>0.5 cutoff</span><span><i style="background:#d9580f"></i>90%-specificity cutoff</span></div>
+    <div class="scroll"><svg id="chart" viewBox="0 0 820 380" role="img" aria-label="False negative rate by training ratio. The table below has the same numbers."></svg></div>
+    <p class="small" style="margin-bottom:18px">Lines join the averages. Small marks are single runs.</p>
+    <div class="scroll"><table class="nums"><thead><tr><th>Normal : pneumonia</th><th>Runs</th><th>Missed at 0.5</th><th>Missed at 90% spec.</th><th>False alarms at 0.5</th><th>AUROC</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+
+<section id="about" class="read" hidden>
+  <div class="card"><h2>The question</h2><p>Hospitals have many more normal X-rays than pneumonia X-rays. If a model learns from a lopsided set, does it miss more sick patients? This project trains the same model on different mixes, from 1:1 to 50:1, and counts the misses.</p></div>
+  <div class="card"><h2>The model</h2><p>A DenseNet-121 neural network that starts from general image training and is then trained on adult X-rays from the RSNA Pneumonia Detection Challenge. "Pneumonia" means the "Lung Opacity" label in that data.</p></div>
+  <div class="card"><h2>The score</h2><p>Each X-ray gets a score from 0 to 1. It is flagged when the score passes a cutoff chosen so that about 90% of normal validation X-rays are left alone. The score is not the chance that a person has pneumonia.</p></div>
+  <div class="card"><h2>The heatmap</h2><p>Orange marks the areas that pushed the score up most, compared with the rest of the same picture. It can light up on a normal X-ray too, and it does not outline disease.</p></div>
+  <div class="card"><h2>What it can't do</h2><p>It only knows frontal chest X-rays of adults. It will still score a photo of a cat. It has not been tested in a clinic and must not be used to make health decisions.</p></div>
+</section>
+
+<section id="accounttab" class="stack" hidden><div class="card" id="account"></div></section>
+<footer>Research tool, not a medical device. Do not use it to diagnose anyone.</footer>
+</main>
+
+<script src="/scene.js"></script><script src="/config.js"></script>
+<script src="/firebase/firebase-app-compat.js"></script><script src="/firebase/firebase-auth-compat.js"></script><script src="/firebase/firebase-firestore-compat.js"></script><script src="/account.js"></script>
+<script>
+const $=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+"%", bg=scene($("bg"));
+let S={models:[],results:[],samples:[]}, items=[], current=null, busy=false, tab="scan", ratio=20;
+
+// ---- the scene behind each page
+bg.at((w,h)=>{
+  const big=w>900;
+  if(tab==="results") return big?{x:w*.78,y:h*.47,size:Math.min(h*.4,w*.16)}:{x:w/2,y:138,size:Math.min(92,w*.36)};
+  if(tab==="about"){const s=big?h*1.3:380;return {x:w*(big?.76:.62)-.36*s,y:(big?h*.46:130)-.2*s,size:s}}
+  return big?{x:w*.77,y:h*.49,size:Math.min(h*.41,w*.24)}:current||tab!=="scan"?{x:w/2,y:144,size:88}:{x:w/2,y:202,size:142};
+});
+function look(){
+  const r=tab==="scan"&&current&&current.r;
+  const open=tab==="scan"&&!current;
+  $("film").style.setProperty("--h",open?"64vh":"46vh"); $("film").style.setProperty("--sky",open?"370px":"240px");
+  document.querySelectorAll("[data-for]").forEach(d=>d.hidden=d.dataset.for!==tab||(d.id==="empty"&&!!current)||(d.id==="result"&&!current));
+  bg.busy(tab==="scan"&&current&&current.state==="busy");
+  bg.to(tab==="results"?"mix":"chest",{ratio,zoom:tab==="about",heat:r&&r.flagged?1:0});
+}
+document.querySelectorAll(".rail button").forEach(b=>b.onclick=()=>{
+  tab=b.dataset.tab;
+  document.querySelectorAll(".rail button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  for(const t of ["scan","results","about","accounttab"]) $(t).hidden=t!==tab;
+  if(tab==="results") load();
+  scrollTo(0,0); look();
+});
+function mix(r){
+  ratio=r; const sick=Math.round(4000/(1+r)); $("mixn").textContent=sick.toLocaleString("en"); $("mixsay").textContent="pneumonia X-rays out of 4,000 in training";
+  [...$("pick").children].forEach(b=>b.setAttribute("aria-pressed",b.value==r)); if(tab==="results") look();
+}
+for(const r of [1,5,10,20,50]){const b=document.createElement("button");b.value=r;b.textContent=r+" : 1";b.setAttribute("aria-label",`${r} normal to 1 pneumonia`);b.onclick=()=>mix(r);$("pick").append(b)}
+mix(20);
+
+// ---- models and scanning
+async function load(){
+  try{S=await (await fetch("/api/state")).json()}
+  catch{$("warn").textContent="The app has stopped. Start it again, then reload this page.";$("warn").hidden=false;return}
+  const keep=$("model").value;
+  $("model").replaceChildren(...S.models.map(m=>new Option(m.label,m.id)));
+  if(S.models.some(m=>m.id===keep)) $("model").value=keep;
+  const none=!S.models.length;
+  $("add").hidden=$("choose").hidden=none; $("model").disabled=none;
+  if(none) $("emptytext").textContent="No trained model yet. Run setup for the demo model, or train one on real X-rays (see the README). Then reload this page.";
+  modelNote(); drawResults();
+}
+function modelNote(){
+  const m=S.models.find(m=>m.id===$("model").value), k=m&&m.kind;
+  $("warn").hidden=!(k==="demo"||k==="quick");
+  $("warn").textContent=k==="demo"?"This demo model learned from fake drawings. Its scores on real X-rays mean nothing. Train on the RSNA data to get a real one.":"This is the quick trial model. It saw only 600 X-rays, so expect mistakes.";
+  $("sample").hidden=!(k==="demo"&&S.samples.length);
+}
+$("model").onchange=()=>{modelNote();items.forEach(i=>{i.state="wait";i.r=null});show(current);run()};
+
+function add(files){
+  if(!S.models.length||!files.length) return;
+  const fresh=[...files].map(f=>({file:f,name:f.name,state:"wait"}));
+  items.push(...fresh); if(!current) current=fresh[0];
+  if(tab!=="scan") document.querySelector("[data-tab=scan]").click();
+  show(current); run();
+}
+async function run(){
+  if(busy) return; busy=true;
+  let it;
+  while(it=items.find(i=>i.state==="wait")){
+    const model=$("model").value; it.state="busy"; if(it===current) look(); draw();
+    try{
+      const res=await fetch(`/api/scan?model=${encodeURIComponent(model)}&name=${encodeURIComponent(it.name)}`,{method:"POST",body:it.file});
+      const r=await res.json();
+      if(model!==$("model").value){it.state="wait";continue}
+      if(res.ok){it.state="done";it.r=r}else{it.state="bad";it.error=r.error}
+    }catch{it.state="bad";it.error="The app did not answer. Is its window still open?"}
+    if(it===current) show(it);
+    draw();
+  }
+  busy=false;
+}
+function show(it){
+  current=it; const r=it&&it.r;
+  $("work").hidden=!it; $("xray").hidden=!r; $("view").hidden=!r; $("num").hidden=$("meter").hidden=!r;
+  if(it){
+    $("fname").textContent=it.name;
+    $("verdict").textContent=r?(r.flagged?"Flagged as possible pneumonia":"Not flagged"):it.state==="bad"?"Could not scan this file":"Scanning…";
+    $("explain").textContent=it.state==="bad"?it.error:"";
+  }
+  if(r){
+    $("xray").src=r.image; $("xray").alt="X-ray "+it.name; if(r.heat) $("heat").src=r.heat;
+    $("score").textContent=r.score.toFixed(3); $("cut").textContent=`score, flagged above ${r.cutoff.toFixed(3)}`;
+    $("num").className="num"+(r.flagged?" hotnum":""); $("meter").className="meter"+(r.flagged?" hot":"");
+    const [fill,tick]=$("meter").children; fill.style.width=r.score*100+"%"; tick.style.left=`calc(${r.cutoff*100}% - 1px)`;
+    $("explain").textContent="The score is not the chance of having pneumonia."
+      +(r.heat?" Orange areas pushed it up most.":" No area pushed the score up, so there is no heatmap.")
+      +(r.color?" This looks like a color photo, not an X-ray, so ignore the score.":"");
+  }
+  look(); saver(); heat(); draw();
+}
+function heat(){const r=current&&current.r;$("heat").hidden=!(r&&r.heat&&$("heaton").checked);$("heat").style.opacity=$("strength").value/100}
+$("heaton").onchange=$("strength").oninput=heat;
+function draw(){
+  $("queue").hidden=items.length<2; $("clear").hidden=!items.length; $("csv").hidden=!items.some(i=>i.r);
+  const done=items.filter(i=>i.r);
+  $("count").textContent=`${done.filter(i=>i.r.flagged).length} of ${done.length} flagged`+(done.length<items.length?` (${items.length} added)`:"");
+  $("list").replaceChildren(...items.map(i=>{
+    const li=document.createElement("li"),b=document.createElement("button"),n=document.createElement("span"),s=document.createElement("span");
+    n.className="n";n.textContent=n.title=i.name;s.className="s"+(i.r&&i.r.flagged?" hot":"");
+    s.textContent=i.r?i.r.score.toFixed(3)+(i.r.flagged?" flagged":""):i.state==="bad"?"error":i.state==="busy"?"scanning":"waiting";
+    b.append(n,s);b.setAttribute("aria-current",i===current);b.onclick=()=>show(i);li.append(b);return li}));
+}
+$("add").onclick=$("choose").onclick=()=>$("files").click();
+$("files").onchange=e=>{add(e.target.files);e.target.value=""};
+$("clear").onclick=()=>{items=[];show(null)};
+$("sample").onclick=async()=>add(await Promise.all(S.samples.map(async n=>new File([await (await fetch("/samples/"+n)).blob()],n))));
+$("csv").onclick=()=>{
+  const q=s=>'"'+String(s).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"', m=$("model").selectedOptions[0].text;
+  const t="file,score,cutoff,flagged,model\n"+items.filter(i=>i.r).map(i=>[q(i.name),i.r.score.toFixed(4),i.r.cutoff.toFixed(4),i.r.flagged,q(m)].join(",")).join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="xray_scores.csv";a.click();
+};
+addEventListener("dragover",e=>{e.preventDefault();$("film").classList.add("over")});
+addEventListener("dragleave",e=>{if(!e.relatedTarget)$("film").classList.remove("over")});
+addEventListener("drop",e=>{e.preventDefault();$("film").classList.remove("over");add(e.dataTransfer.files)});
+
+// ---- experiment results
+function drawResults(){
+  const R=S.results; $("noresults").hidden=!!R.length; $("hasresults").hidden=!R.length; if(!R.length) return;
+  $("progress").textContent=`${R.length} of ${S.planned} models trained.`+(R.length<S.planned?" The picture can still change.":"");
+  const mean=(a,k)=>a.reduce((s,r)=>s+r[k],0)/a.length;
+  const G=[...new Set(R.map(r=>r.ratio))].sort((a,b)=>a-b).map(x=>({x,runs:R.filter(r=>r.ratio===x)}));
+  $("rows").replaceChildren(...G.map(g=>{const tr=document.createElement("tr");
+    for(const v of [g.x+" : 1",g.runs.length,pct(mean(g.runs,"fnr_at_0_5")),pct(mean(g.runs,"fnr_at_90spec")),pct(mean(g.runs,"fpr_at_0_5")),mean(g.runs,"auroc").toFixed(3)]){const td=document.createElement("td");td.textContent=v;tr.append(td)}return tr}));
+  const L=60,T=16,W=730,H=290,max=Math.log10(Math.max(50,...G.map(g=>g.x)));
+  const top=Math.min(1,Math.max(.2,Math.ceil(Math.max(...R.flatMap(r=>[r.fnr_at_0_5,r.fnr_at_90spec]))*5)/5));
+  const X=x=>L+20+(W-40)*Math.log10(x)/max, Y=y=>T+H*(1-y/top);
+  let s="";
+  for(let i=0;i<=4;i++){const v=top*i/4;s+=`<line x1="${L}" x2="${L+W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d3dfe5"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${+(v*100).toFixed(1)}%</text>`}
+  for(const g of G) s+=`<text x="${X(g.x)}" y="${T+H+24}" text-anchor="middle">${g.x}:1</text>`;
+  s+=`<text x="${L+W/2}" y="${T+H+52}" text-anchor="middle">Normal X-rays per pneumonia X-ray in training (log scale)</text>`;
+  for(const [k,c,sq] of [["fnr_at_0_5","#17607f",0],["fnr_at_90spec","#d9580f",1]]){
+    s+=`<polyline fill="none" stroke="${c}" stroke-width="2.5" points="${G.map(g=>X(g.x)+","+Y(mean(g.runs,k))).join(" ")}"/>`;
+    const dot=(x,y,r,o)=>sq?`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}" opacity="${o}"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
+    for(const g of G){g.runs.forEach(r=>s+=dot(X(g.x),Y(r[k]),3,.5));s+=dot(X(g.x),Y(mean(g.runs,k)),5.5,1)}
+  }
+  $("chart").innerHTML=s;
+}
+
+// ---- accounts (only when set up in docs/config.js)
+function saver(){
+  const r=current&&current.r, who=Account.user;
+  $("saver").hidden=!(Account.on&&r)||r.saved; $("note").hidden=!who; $("save").disabled=false;
+  $("save").textContent=who?"Save":"Sign in to save"; $("saved").textContent=r&&r.saved?"Saved to your account.":"";
+}
+$("saver").onsubmit=async e=>{
+  e.preventDefault(); if(!Account.user) return $("acctab").click();
+  const it=current,r=it.r; $("save").disabled=true;
+  try{if(!navigator.onLine) throw {code:"unavailable"}; await Account.save(r,$("model").selectedOptions[0].text,$("note").value); r.saved=true; $("note").value=""; if(it===current) saver()}
+  catch(x){$("save").disabled=false;$("saved").textContent=Account.say(x)}
+};
+if(Account.on){$("acctab").hidden=false;Account.mount($("account"));Account.onChange(()=>{items.forEach(i=>{if(i.r)i.r.saved=false});saver()})}
+look(); load();
+</script>
+</body>
+</html>

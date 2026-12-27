@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // People can only see, add and delete their own scans. Everything else is blocked.
+    match /users/{uid}/scans/{scan} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid && valid(request.resource.data);
+    }
+    // Only these six small fields fit, so an X-ray image can never be stored.
+    function valid(d) {
+      return d.keys().hasOnly(['score', 'cutoff', 'flagged', 'model', 'note', 'at'])
+        && d.score is number && d.score >= 0 && d.score <= 1
+        && d.cutoff is number && d.cutoff >= 0 && d.cutoff <= 1
+        && d.flagged is bool
+        && d.model is string && d.model.size() <= 80
+        && d.note is string && d.note.size() <= 60
+        && d.at == request.time;
+    }
+  }
+}
